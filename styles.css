@@ -438,6 +438,7 @@ ul {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 24px;
+  align-items: start; /* para que al expandirse una card, no estire a sus vecinas */
 }
 
 .specialty-card {
@@ -446,12 +447,45 @@ ul {
   padding: 32px;
   box-shadow: var(--shadow-sm);
   border-top: 4px solid var(--gold);
-  transition: transform var(--transition), box-shadow var(--transition);
+  transition: transform var(--transition),
+              box-shadow var(--transition),
+              max-height 0.4s ease;
+
+  /* --- agregado para el efecto hover de despliegue --- */
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  max-height: 230px; /* alto recortado: se ve ícono + título + parte del texto */
 }
 
-.specialty-card:hover {
+.specialty-card:hover,
+.specialty-card:focus-within {
   transform: translateY(-4px);
   box-shadow: var(--shadow-lg);
+  max-height: 1000px; /* se despliega el contenido completo */
+}
+
+/* degradado abajo que indica "hay más info" cuando está cerrada */
+.specialty-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 56px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--white));
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.specialty-card:hover::after,
+.specialty-card:focus-within::after {
+  opacity: 0;
+}
+
+.specialty-card:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
 }
 
 .specialty-icon {
